@@ -4,14 +4,14 @@ import { profile } from '../data/profile';
 
 interface Props {
   /** Set on non-home pages to highlight that page's link instead of scroll-spying. */
-  current?: 'blog';
+  current?: 'blog' | 'work';
 }
 const { current } = Astro.props;
 
 const links = [
   { href: '/#home', label: 'Home' },
   { href: '/#about', label: 'About' },
-  { href: '/#work', label: 'Work' },
+  { href: '/#work', label: 'Work', page: 'work' },
   { href: '/#contact', label: 'Contact' },
   { href: '/blog', label: 'Blog', page: 'blog' },
 ];

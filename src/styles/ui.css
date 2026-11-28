@@ -1,0 +1,231 @@
+/*
+ * UI primitives — the reusable layer of the design system.
+ * Shared by Astro pages and React islands, built only on the tokens in global.css.
+ * Documented at /system.
+ */
+
+/* ---------- button ---------- */
+.btn {
+  --btn-bg: #2a2a2e;
+  --btn-fg: var(--text);
+  --btn-hover-bg: var(--orange);
+  --btn-hover-fg: #17110e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border: 1px solid transparent;
+  border-radius: var(--radius-btn);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    border-color 0.3s,
+    transform 0.25s var(--ease);
+}
+.btn:hover:not(:disabled),
+.btn.is-hover {
+  color: var(--btn-hover-fg);
+  background: var(--btn-hover-bg);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn.is-focus {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
+}
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  box-shadow: none;
+}
+.btn--primary {
+  --btn-bg: var(--coral);
+  --btn-fg: #17110e;
+  --btn-hover-bg: var(--yellow);
+}
+.btn--ghost {
+  --btn-bg: transparent;
+  --btn-hover-bg: rgba(255, 255, 255, 0.08);
+  --btn-hover-fg: var(--text);
+  border-color: var(--line);
+  box-shadow: none;
+}
+.btn--sm {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 0.82rem;
+  border-radius: 11px;
+}
+
+/* ---------- chip ---------- */
+.chip {
+  --chip-c: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--chip-c);
+  background: color-mix(in srgb, var(--chip-c) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--chip-c) 35%, transparent);
+  border-radius: 999px;
+}
+.chip--teal { --chip-c: #5cc4b7; }
+.chip--coral { --chip-c: var(--coral); }
+.chip--warn { --chip-c: var(--yellow); }
+.chip--solid {
+  color: #0f1d1b;
+  background: var(--teal);
+  border-color: var(--teal);
+}
+
+/* ---------- segmented control ---------- */
+.seg {
+  display: inline-flex;
+  padding: 4px;
+  gap: 2px;
+  background: #1b1b1f;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.seg button {
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.seg button:hover {
+  color: var(--text);
+}
+.seg button[aria-pressed='true'] {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- switch ---------- */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.switch-track {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: #2c2c31;
+  border: 1px solid var(--line);
+  transition: background 0.25s;
+}
+.switch-track span {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition:
+    transform 0.3s var(--ease),
+    background 0.25s;
+}
+.switch[aria-checked='true'] .switch-track {
+  background: var(--teal);
+}
+.switch[aria-checked='true'] .switch-track span {
+  transform: translateX(16px);
+  background: #fff;
+}
+
+/* ---------- field ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8b8b8b;
+}
+.field input {
+  width: 100%;
+  padding: 13px 16px;
+  font: inherit;
+  color: var(--text);
+  background: #1b1b1f;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+.field input::placeholder {
+  color: #6f6f6f;
+}
+.field input:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.field input:focus,
+.field input.is-focus {
+  outline: none;
+  border-color: var(--orange);
+  box-shadow: 0 0 0 4px rgba(244, 162, 97, 0.16);
+}
+.field.is-error input {
+  border-color: var(--coral);
+}
+.field small {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.field.is-error small {
+  color: var(--coral);
+}
+
+/* ---------- utilities ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

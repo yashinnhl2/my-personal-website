@@ -1,0 +1,85 @@
+import type { Loop } from './model';
+
+/** Fictional candidate and interviewers. */
+export const sampleLoop: Loop = {
+  candidate: 'Maya Okafor',
+  role: 'Senior Product Engineer',
+  stage: 'Final round · debrief',
+  competencies: [
+    { id: 'tech', label: 'Technical depth' },
+    { id: 'code', label: 'Code quality' },
+    { id: 'product', label: 'Product thinking' },
+    { id: 'comm', label: 'Communication' },
+    { id: 'collab', label: 'Collaboration' },
+  ],
+  scorecards: [
+    {
+      id: 'priya',
+      interviewer: 'Priya Raman',
+      interview: 'Hiring manager',
+      status: 'submitted',
+      recommendation: 'yes',
+      summary: 'Clear motivation, thoughtful about scope. Would want a second read on depth.',
+      ratings: {
+        tech: { score: null },
+        code: { score: null },
+        product: { score: 3, note: 'Framed trade-offs around the customer, not the tech.' },
+        comm: { score: 4, note: 'Structured answers, checked understanding before diving in.' },
+        collab: { score: 3, note: 'Good stories about unblocking other teams.' },
+      },
+    },
+    {
+      id: 'daniel',
+      interviewer: 'Daniel Cho',
+      interview: 'System design',
+      status: 'submitted',
+      recommendation: 'strong_yes',
+      summary: 'Best design round this quarter. Caught the fan-out problem unprompted.',
+      ratings: {
+        tech: { score: 4, note: 'Designed a queue-backed sync with idempotent retries without hints.' },
+        code: { score: 3, note: 'Sketched clean interfaces between services.' },
+        product: { score: 3, note: 'Asked who the user is before choosing consistency guarantees.' },
+        comm: { score: 3, note: 'Talked through the whiteboard clearly.' },
+        collab: { score: null },
+      },
+    },
+    {
+      id: 'lena',
+      interviewer: 'Lena Fischer',
+      interview: 'Pair programming',
+      status: 'submitted',
+      recommendation: 'yes',
+      summary: 'Nice to pair with. Ran out of time; tests were thin.',
+      ratings: {
+        tech: { score: 2, note: 'Needed help finding the bug in the reducer; recovered slowly.' },
+        code: { score: 1, note: 'Large functions, no tests written, naming was unclear.' },
+        product: { score: null },
+        comm: { score: 3, note: 'Narrated their thinking well.' },
+        collab: { score: 3, note: 'Took suggestions gracefully.' },
+      },
+    },
+    {
+      id: 'omar',
+      interviewer: 'Omar Haddad',
+      interview: 'Product sense',
+      status: 'submitted',
+      recommendation: 'strong_yes',
+      summary: 'Strong instincts for what to cut. Would trust them with an ambiguous brief.',
+      ratings: {
+        tech: { score: null },
+        code: { score: null },
+        product: { score: 4, note: 'Cut the scope to one workflow and justified it with data.' },
+        comm: { score: 3, note: 'Concise; occasionally skipped steps.' },
+        collab: { score: 4, note: 'Pulled in a "designer" role naturally during the exercise.' },
+      },
+    },
+    {
+      id: 'sofia',
+      interviewer: 'Sofia Márquez',
+      interview: 'Values & collaboration',
+      status: 'pending',
+      dueLabel: 'Due yesterday',
+      ratings: {},
+    },
+  ],
+};

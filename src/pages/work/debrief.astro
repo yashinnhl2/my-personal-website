@@ -1,0 +1,403 @@
+---
+import { Code } from 'astro:components';
+import BlogLayout from '../../layouts/BlogLayout.astro';
+import Icon from '../../components/Icon.astro';
+import Debrief from '../../components/debrief/Debrief';
+import { sampleLoop } from '../../components/debrief/sample';
+
+const modelSnippet = `// One shared competency list across every interview in a loop.
+interface Rating {
+  score: 1 | 2 | 3 | 4 | null; // null = this interview didn't cover it
+  note?: string;
+}
+
+interface Scorecard {
+  interviewer: string;
+  interview: string;
+  status: 'submitted' | 'pending'; // pending ≠ "not assessed"
+  recommendation?: 'strong_no' | 'no' | 'yes' | 'strong_yes';
+  ratings: Record<CompetencyId, Rating>;
+}`;
+---
+
+<BlogLayout
+  current="work"
+  title="Debrief: a hiring-loop overview concept, by Yasin Farmani"
+  description="A design engineering concept: a scorecard overview that shows a hiring team where they disagree before they read the notes. Designed and built in React and TypeScript."
+>
+  <article class="cs">
+    <header class="cs-head">
+      <a class="back" href="/#lab"><Icon name="arrow" size={14} /> Back to selected work</a>
+      <span class="eyebrow">Concept · Design engineering</span>
+      <h1>Debrief<i>.</i></h1>
+      <p class="lede">
+        A scorecard overview that shows a hiring team where they disagree, before anyone reads a single note.
+      </p>
+      <dl class="facts">
+        <div><dt>Role</dt><dd>Design and front-end, end to end</dd></div>
+        <div><dt>Built with</dt><dd>React, TypeScript, CSS, Astro</dd></div>
+        <div><dt>Status</dt><dd>Personal concept, fictional data</dd></div>
+      </dl>
+    </header>
+
+    <section class="demo" aria-label="Live demo">
+      <div class="demo-top">
+        <span class="chip chip--teal">Live</span>
+        <p>Try it: click a signal, move around the matrix with the arrow keys, or switch on <b>Only disagreements</b>.</p>
+      </div>
+      <Debrief client:visible loop={sampleLoop} />
+    </section>
+
+    <div class="prose">
+      <section>
+        <h2>The problem</h2>
+        <p>
+          Before a hiring debrief, a recruiter opens four or five scorecards, each a page of ratings and notes. The things
+          that decide the conversation are spread across all of them: two interviewers who saw the same skill very
+          differently, a “yes” that the interviewer’s own scores don’t support, a scorecard that never arrived.
+        </p>
+        <p>
+          Reading every card top to bottom finds those things eventually. I wanted a view that finds them first, so the
+          debrief starts with the right questions.
+        </p>
+      </section>
+
+      <section>
+        <h2>Three directions</h2>
+        <p>I sketched three layouts and judged each one by a single test: how fast can you spot a split?</p>
+        <div class="options">
+          <figure class="opt">
+            <div class="wf wf-stack" aria-hidden="true"><i></i><i></i><i></i></div>
+            <figcaption>
+              <b>A. Stacked scorecards</b>
+              Familiar, but to find a disagreement you have to remember card one while reading card four.
+            </figcaption>
+          </figure>
+          <figure class="opt">
+            <div class="wf wf-avg" aria-hidden="true"><b>3.1</b><i></i><i></i><i></i></div>
+            <figcaption>
+              <b>B. One averaged score</b>
+              Fast to read, but it hides exactly what matters: a 4 and a 2 average to a calm-looking 3.
+            </figcaption>
+          </figure>
+          <figure class="opt chosen">
+            <div class="wf wf-grid" aria-hidden="true">
+              {Array.from({ length: 15 }, (_, i) => <i class={[2, 7, 11].includes(i) ? 'hot' : ''}></i>)}
+            </div>
+            <figcaption>
+              <b>C. Competency × interviewer matrix <span class="chip chip--teal">Chosen</span></b>
+              Every rating stays visible, so a split shows up as a contrast in a single row. The signals above it
+              point straight at those cells.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2>The UI shaped the data model</h2>
+        <p>
+          A matrix only works if every interview rates against the <em>same</em> list of competencies. So the model
+          changed: one shared competency list per loop, and each rating can be explicitly empty.
+        </p>
+        <p>
+          That raised a second distinction the UI had to make visible: “this interview didn’t cover it” is not the same
+          as “this scorecard is late”. One is a calm, empty cell; the other keeps its column open with a hatched
+          pattern and a reminder action, so a missing voice can’t quietly drop out of the decision.
+        </p>
+        <div class="code"><Code code={modelSnippet} lang="ts" theme="github-dark-dimmed" /></div>
+      </section>
+
+      <section>
+        <h2>Details that carry weight</h2>
+        <ul class="points">
+          <li>
+            <b>Signals first.</b> The things to discuss sit above the data, and each one jumps to the cell behind it.
+          </li>
+          <li>
+            <b>Color is never the only cue.</b> Every cell shows the number and a word (“Concern”, “Strong”), and flagged
+            cells add a marker that screen readers announce.
+          </li>
+          <li>
+            <b>A real grid for the keyboard.</b> Arrow keys, Home and End move between cells; selection follows focus and
+            the detail panel is announced politely.
+          </li>
+          <li>
+            <b>A focus mode, not a filter.</b> “Only disagreements” dims everything else instead of hiding it, so the
+            context stays in place.
+          </li>
+          <li>
+            <b>Built from the site’s design system.</b> Buttons, chips, the segmented control and the switch are the same
+            primitives documented on the <a href="/system">system page</a>.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>What I’d test next</h2>
+        <p>
+          I’d ship this to a handful of recruiters and time how long debrief prep takes with and without it. The open
+          questions I’d want real use to answer:
+        </p>
+        <ul class="points">
+          <li>Does a “doesn’t match their scores” signal help calibration, or does it feel like calling an interviewer out?</li>
+          <li>Is a spread of two points the right threshold for a split, or should it depend on the competency?</li>
+          <li>On a phone, does the matrix still earn its place, or should the signals list become the whole screen?</li>
+        </ul>
+      </section>
+
+      <p class="disclaimer">
+        A personal concept for exploring a design problem. The people and scores are invented, and it isn’t affiliated
+        with any company or product.
+      </p>
+    </div>
+  </article>
+</BlogLayout>
+
+<style>
+  .cs {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .cs-head {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 760px;
+    padding: 8px 4px 0;
+    animation: rise 0.9s var(--ease) both;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    transition: color 0.25s;
+  }
+  .back :global(svg) {
+    rotate: -90deg;
+  }
+  .back:hover {
+    color: var(--text);
+  }
+  h1 {
+    font-size: clamp(2.8rem, 8vw, 5rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+  h1 i {
+    font-style: normal;
+    color: var(--coral);
+  }
+  .lede {
+    font-size: clamp(1.1rem, 2vw, 1.3rem);
+    line-height: 1.55;
+    color: #d4d2cc;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 36px;
+    margin: 14px 0 0;
+  }
+  dt {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #8b8b8b;
+  }
+  dd {
+    margin: 2px 0 0;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .demo {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: rise 0.9s var(--ease) 0.12s both;
+  }
+  .demo-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 0 4px;
+    font-size: 0.9rem;
+  }
+  .demo-top b {
+    color: var(--text);
+  }
+
+  .prose {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    max-width: 760px;
+    padding: 0 4px;
+  }
+  .prose h2 {
+    margin-bottom: 14px;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .prose p {
+    font-size: 1.05rem;
+    line-height: 1.75;
+  }
+  .prose p + p {
+    margin-top: 14px;
+  }
+  .prose em {
+    color: var(--text);
+  }
+  .prose a {
+    color: var(--orange);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  @media (min-width: 700px) {
+    .options {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .opt {
+    margin: 0;
+    padding: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+  }
+  .opt.chosen {
+    border-color: rgba(42, 157, 143, 0.55);
+  }
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 14px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  figcaption b {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* low-fidelity wireframes, drawn in CSS */
+  .wf {
+    height: 110px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #1b1b1f;
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+  }
+  .wf i {
+    display: block;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.09);
+  }
+  .wf-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .wf-stack i {
+    flex: 1;
+  }
+  .wf-avg {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 6px 12px;
+    align-items: center;
+  }
+  .wf-avg b {
+    grid-row: span 3;
+    font-family: var(--font-dot);
+    font-size: 2.2rem;
+    color: var(--text);
+  }
+  .wf-avg i {
+    height: 8px;
+  }
+  .wf-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+  }
+  .wf-grid i.hot {
+    background: rgba(231, 133, 97, 0.55);
+  }
+
+  .code {
+    margin-top: 20px;
+    font-size: 0.85rem;
+  }
+  .code :global(pre) {
+    margin: 0;
+    padding: 20px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+
+  .points {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .points li {
+    position: relative;
+    padding-left: 22px;
+    font-size: 1.02rem;
+    line-height: 1.65;
+  }
+  .points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--orange);
+    rotate: 45deg;
+  }
+  .points b {
+    color: var(--text);
+  }
+
+  .disclaimer {
+    padding-top: 20px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.12);
+    font-size: 0.88rem !important;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  }
+</style>

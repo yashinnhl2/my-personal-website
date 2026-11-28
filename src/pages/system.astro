@@ -1,0 +1,832 @@
+---
+import BlogLayout from '../layouts/BlogLayout.astro';
+import Icon from '../components/Icon.astro';
+
+/* ---- WCAG contrast, computed at build time so the numbers can't drift from the tokens ---- */
+const lum = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => {
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+};
+const grade = (r: number) => (r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'AA large' : 'Decorative');
+
+const CARD = '#151417';
+const INK = '#17110e';
+
+const surfaces = [
+  { name: '--bg', hex: '#161b1c', role: 'Page background' },
+  { name: '--card', hex: '#151417', role: 'Card surface' },
+  { name: '--card-hi', hex: '#1d1c21', role: 'Raised surface' },
+];
+const text = [
+  { name: '--text', hex: '#f3f1ec', role: 'Headings, emphasis' },
+  { name: '--muted', hex: '#a9a9a9', role: 'Body copy' },
+].map((t) => ({ ...t, ratio: contrast(t.hex, CARD), on: 'on card' }));
+const accents = [
+  { name: '--coral', hex: '#e78561', role: 'Primary action, alerts' },
+  { name: '--orange', hex: '#f4a261', role: 'Hover, selection' },
+  { name: '--yellow', hex: '#e9c46a', role: 'Focus ring, attention' },
+  { name: '--teal', hex: '#2a9d8f', role: 'Success, live, positive' },
+].map((t) => ({ ...t, ratio: contrast(INK, t.hex), on: 'with dark ink' }));
+
+const typeScale = [
+  { token: 'Display / XL', spec: 'Bricolage 700 · clamp(2.6rem → 5rem) · −0.03em', sample: 'Design it, ship it', cls: 't-xl' },
+  { token: 'Display / L', spec: 'Bricolage 700 · clamp(2rem → 3.2rem) · −0.025em', sample: 'Section headline', cls: 't-l' },
+  { token: 'Title', spec: 'Bricolage 600 · clamp(1.35rem → 1.7rem)', sample: 'Card title', cls: 't-m' },
+  { token: 'Body', spec: 'Figtree 400 · 1rem / 1.55', sample: 'Body copy reads at a comfortable measure, around 60–70 characters.', cls: 't-body' },
+  { token: 'Eyebrow', spec: 'Figtree 600 · 0.78rem · 0.14em caps', sample: 'Section label', cls: 't-eye' },
+  { token: 'Numeric', spec: 'Doto 800 · for counts and scores only', sample: '2026', cls: 't-num' },
+];
+---
+
+<BlogLayout
+  current="work"
+  title="Design system — Yasin Farmani"
+  description="The tokens, primitives and component specs behind Yasin Farmani's personal site, shared by Astro and React components."
+>
+  <header class="intro">
+    <a class="back" href="/#lab"><Icon name="arrow" size={14} /> Back to selected work</a>
+    <span class="eyebrow">Design system</span>
+    <h1>The system behind this site<i>.</i></h1>
+    <p>
+      Every page here, including the <a href="/work/debrief">Debrief concept</a>, is built from one set of tokens and
+      one layer of primitives. Astro components and React islands share the same CSS, so a change here lands everywhere.
+    </p>
+    <nav class="toc" aria-label="On this page">
+      <a href="#principles">Principles</a>
+      <a href="#color">Color</a>
+      <a href="#type">Type</a>
+      <a href="#shape">Shape & motion</a>
+      <a href="#components">Components</a>
+      <a href="#spec">Spec: segmented control</a>
+    </nav>
+  </header>
+
+  <div class="sys">
+    <!-- ================================================== principles -->
+    <section id="principles" class="card">
+      <h2 class="card-title">Principles</h2>
+      <div class="principles">
+        <div>
+          <b>Quiet surfaces, loud meaning.</b>
+          <p>Near-black, slightly warm surfaces keep the four accents free to mean something: action, attention, success.</p>
+        </div>
+        <div>
+          <b>Color is never the only cue.</b>
+          <p>State is always carried by text, shape or position too. Color makes it faster, never possible.</p>
+        </div>
+        <div>
+          <b>Motion explains change.</b>
+          <p>Things move to show where they came from. One ease curve everywhere, and all of it stops for reduced motion.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================== color -->
+    <section id="color" class="card">
+      <h2 class="card-title">Color</h2>
+      <p class="card-sub">Contrast ratios are calculated from the token values at build time.</p>
+
+      <h3 class="sub">Surfaces</h3>
+      <ul class="swatches">
+        {surfaces.map((s) => (
+          <li>
+            <span class="sw sw-surface" style={`background:${s.hex}`}></span>
+            <code>{s.name}</code>
+            <span class="hex">{s.hex}</span>
+            <span class="role">{s.role}</span>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="sub">Text</h3>
+      <ul class="swatches">
+        {text.map((s) => (
+          <li>
+            <span class="sw sw-text" style={`color:${s.hex}`}>Aa</span>
+            <code>{s.name}</code>
+            <span class="hex">{s.hex}</span>
+            <span class="role">{s.role}</span>
+            <span class="ratio"><b>{s.ratio.toFixed(1)}:1</b> {s.on} <span class="chip chip--teal">{grade(s.ratio)}</span></span>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="sub">Accents</h3>
+      <ul class="swatches">
+        {accents.map((s) => (
+          <li>
+            <span class="sw" style={`background:${s.hex};color:${INK}`}>Aa</span>
+            <code>{s.name}</code>
+            <span class="hex">{s.hex}</span>
+            <span class="role">{s.role}</span>
+            <span class="ratio"><b>{s.ratio.toFixed(1)}:1</b> {s.on} <span class="chip chip--teal">{grade(s.ratio)}</span></span>
+          </li>
+        ))}
+      </ul>
+      <p class="rule">
+        <b>Rule:</b> accents are fills, not text colors, for anything small. Text sitting on an accent uses dark ink
+        (<code>#17110e</code>), never white.
+      </p>
+    </section>
+
+    <!-- ================================================== type -->
+    <section id="type" class="card">
+      <h2 class="card-title">Type</h2>
+      <p class="card-sub">Three families, each with one job: Bricolage Grotesque for display, Figtree for reading, Doto for numbers.</p>
+      <ul class="type">
+        {typeScale.map((t) => (
+          <li>
+            <div class="type-meta"><b>{t.token}</b><span>{t.spec}</span></div>
+            <p class={t.cls}>{t.sample}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- ================================================== shape & motion -->
+    <section id="shape" class="card">
+      <h2 class="card-title">Shape & motion</h2>
+      <div class="shape">
+        <div class="tok">
+          <span class="tok-box" style="border-radius:22px"></span>
+          <code>--radius</code><span>22px · cards</span>
+        </div>
+        <div class="tok">
+          <span class="tok-box" style="border-radius:16px;height:48px"></span>
+          <code>--radius-btn</code><span>16px · buttons, “rounded, not a pill”</span>
+        </div>
+        <div class="tok">
+          <span class="tok-gap"><i></i><i></i></span>
+          <code>--gap</code><span>14px · between cards</span>
+        </div>
+        <div class="tok ease">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M0 100 L100 0" class="lin" />
+            <path d="M0 100 C22 0 36 0 100 0" class="crv" />
+          </svg>
+          <code>--ease</code><span>cubic-bezier(.22, 1, .36, 1) · fast start, soft landing</span>
+          <button type="button" class="btn btn--ghost btn--sm play" data-play>Play</button>
+          <span class="track" aria-hidden="true"><i></i></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================== components -->
+    <section id="components" class="card">
+      <h2 class="card-title">Components</h2>
+      <p class="card-sub">Primitives in <code>src/styles/ui.css</code>. Each is shown with its variants and states.</p>
+
+      <div class="comp">
+        <div class="comp-head">
+          <h3>Button</h3>
+          <code>.btn · --primary · --ghost · --sm</code>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn--primary">Primary</button>
+          <button type="button" class="btn">Secondary</button>
+          <button type="button" class="btn btn--ghost">Ghost</button>
+          <button type="button" class="btn btn--sm">Small</button>
+        </div>
+        <div class="states">
+          <figure><button type="button" class="btn btn--primary" tabindex="-1">Default</button><figcaption>Default</figcaption></figure>
+          <figure><button type="button" class="btn btn--primary is-hover" tabindex="-1">Hover</button><figcaption>Hover</figcaption></figure>
+          <figure><button type="button" class="btn btn--primary is-focus" tabindex="-1">Focus</button><figcaption>Focus-visible</figcaption></figure>
+          <figure><button type="button" class="btn btn--primary" disabled>Disabled</button><figcaption>Disabled</figcaption></figure>
+        </div>
+        <p class="a11y"><b>Accessibility:</b> 48px tall by default (34px small) for comfortable targets; focus ring uses <code>--yellow</code> with a 3px offset so it never touches the fill.</p>
+      </div>
+
+      <div class="comp">
+        <div class="comp-head">
+          <h3>Chip</h3>
+          <code>.chip · --teal · --coral · --warn · --solid</code>
+        </div>
+        <div class="row">
+          <span class="chip">Neutral</span>
+          <span class="chip chip--teal">Strong yes</span>
+          <span class="chip chip--coral">Split</span>
+          <span class="chip chip--warn">Due yesterday</span>
+          <span class="chip chip--solid">CURRENT</span>
+        </div>
+        <p class="a11y"><b>Accessibility:</b> tint and border come from one <code>--chip-c</code> via <code>color-mix()</code>; the label always says the state, so the color is a shortcut, not the message.</p>
+      </div>
+
+      <div class="comp">
+        <div class="comp-head">
+          <h3>Segmented control & switch</h3>
+          <code>.seg · .switch</code>
+        </div>
+        <div class="row">
+          <div class="seg" role="group" aria-label="Demo view" data-seg>
+            <button type="button" aria-pressed="true">Matrix</button>
+            <button type="button" aria-pressed="false">Scorecards</button>
+            <button type="button" aria-pressed="false">Timeline</button>
+          </div>
+          <button type="button" class="switch" role="switch" aria-checked="false" data-switch>
+            <span class="switch-track" aria-hidden="true"><span></span></span>
+            Only disagreements
+          </button>
+        </div>
+        <p class="a11y"><b>Accessibility:</b> the switch is a <code>button</code> with <code>role="switch"</code> and <code>aria-checked</code>, so Space and Enter both work and its state is announced.</p>
+      </div>
+
+      <div class="comp">
+        <div class="comp-head">
+          <h3>Field</h3>
+          <code>.field · .is-error</code>
+        </div>
+        <div class="fields">
+          <div class="field">
+            <label for="f1">Name</label>
+            <input id="f1" placeholder="Your name" />
+            <small>Default</small>
+          </div>
+          <div class="field">
+            <label for="f2">Email</label>
+            <input id="f2" class="is-focus" value="maya@" />
+            <small>Focus</small>
+          </div>
+          <div class="field is-error">
+            <label for="f3">Message</label>
+            <input id="f3" value="Hi" aria-invalid="true" aria-describedby="f3-err" />
+            <small id="f3-err">Write at least 10 characters.</small>
+          </div>
+        </div>
+        <p class="a11y"><b>Accessibility:</b> labels are always visible (never placeholder-only), and errors are linked to their input with <code>aria-describedby</code>.</p>
+      </div>
+    </section>
+
+    <!-- ================================================== spec -->
+    <section id="spec" class="card spec">
+      <span class="eyebrow">Component spec</span>
+      <h2 class="card-title">Segmented control</h2>
+      <p class="card-sub">Switches between two to four views of the same content. Used for Matrix / Scorecards in Debrief.</p>
+
+      <div class="spec-grid">
+        <div>
+          <h3 class="sub">Anatomy</h3>
+          <div class="anatomy">
+            <div class="seg" aria-hidden="true">
+              <button type="button" tabindex="-1" aria-pressed="true">Matrix</button>
+              <button type="button" tabindex="-1" aria-pressed="false">Scorecards</button>
+            </div>
+            <ol>
+              <li><b>Track</b>: <code>#1b1b1f</code>, 1px line, 14px radius</li>
+              <li><b>Segment</b>: 0.85rem / 600, 10px radius</li>
+              <li><b>Selected</b>: 10% white fill + top highlight</li>
+            </ol>
+          </div>
+
+          <h3 class="sub">API (React)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Prop</th><th>Type</th><th>Notes</th></tr></thead>
+              <tbody>
+                <tr><td><code>label</code></td><td><code>string</code></td><td>Required. Names the group for screen readers.</td></tr>
+                <tr><td><code>options</code></td><td><code>{'{ value, label }[]'}</code></td><td>2–4 items. Labels are one or two words.</td></tr>
+                <tr><td><code>value</code></td><td><code>string</code></td><td>Controlled. Exactly one is always selected.</td></tr>
+                <tr><td><code>onChange</code></td><td><code>(value) =&gt; void</code></td><td>Fires on click, Enter or Space.</td></tr>
+                <tr><td><code>size</code></td><td><code>'md' | 'sm'</code></td><td>Defaults to <code>md</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="sub">Behavior</h3>
+          <ul class="checks">
+            <li>Each segment is a <code>button</code> with <code>aria-pressed</code>, inside a labelled <code>role="group"</code>.</li>
+            <li>Tab reaches every segment. I chose this over a radio group with arrow keys because each segment is a view switch, not a form value.</li>
+            <li>Switching views keeps scroll position and the current selection.</li>
+            <li>Under reduced motion the background change is instant.</li>
+          </ul>
+
+          <h3 class="sub">Do & don’t</h3>
+          <div class="dd">
+            <div class="do"><b>Do</b> use it for alternate views of the same data.</div>
+            <div class="dont"><b>Don’t</b> use it for navigation between pages; use links.</div>
+            <div class="do"><b>Do</b> keep labels short and parallel (“Matrix”, “Scorecards”).</div>
+            <div class="dont"><b>Don’t</b> go past four options; use a select or tabs.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</BlogLayout>
+
+<style>
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 780px;
+    padding: 8px 4px 30px;
+    animation: rise 0.9s var(--ease) both;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    transition: color 0.25s;
+  }
+  .back :global(svg) {
+    rotate: -90deg;
+  }
+  .back:hover {
+    color: var(--text);
+  }
+  h1 {
+    font-size: clamp(2.4rem, 6.5vw, 4.2rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  h1 i {
+    font-style: normal;
+    color: var(--coral);
+  }
+  .intro p {
+    font-size: 1.1rem;
+    line-height: 1.65;
+  }
+  .intro p a,
+  .rule a {
+    color: var(--orange);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .toc a {
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .toc a:hover {
+    color: var(--text);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .sys {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+  .sys > .card:hover {
+    transform: none;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.84em;
+    color: #e6d3b3;
+  }
+  .sub {
+    margin: 28px 0 12px;
+    font-size: 0.78rem;
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .principles {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
+    margin-top: 22px;
+  }
+  @media (min-width: 800px) {
+    .principles {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .principles div {
+    padding-top: 14px;
+    border-top: 2px solid var(--orange);
+  }
+  .principles div:nth-child(2) {
+    border-color: var(--yellow);
+  }
+  .principles div:nth-child(3) {
+    border-color: var(--teal);
+  }
+  .principles b {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--text);
+  }
+  .principles p {
+    font-size: 0.93rem;
+    line-height: 1.6;
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .swatches li {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 0.84rem;
+  }
+  .sw {
+    display: grid;
+    place-items: center;
+    height: 76px;
+    margin-bottom: 8px;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 700;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+  }
+  .sw-text {
+    background: var(--card);
+  }
+  .hex {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 0.78rem;
+  }
+  .role {
+    color: var(--text);
+  }
+  .ratio {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 0.78rem;
+  }
+  .ratio b {
+    color: var(--text);
+  }
+  .rule {
+    margin-top: 22px;
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .rule b {
+    color: var(--text);
+  }
+
+  .type {
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .type li {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px 28px;
+    padding: 18px 0;
+    border-top: 1px dashed rgba(255, 255, 255, 0.1);
+  }
+  @media (min-width: 800px) {
+    .type li {
+      grid-template-columns: 260px 1fr;
+      align-items: baseline;
+    }
+  }
+  .type-meta {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.8rem;
+  }
+  .type-meta b {
+    color: var(--text);
+    font-size: 0.9rem;
+  }
+  .t-xl {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--text);
+  }
+  .t-l {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+  .t-m {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+    font-weight: 600;
+    color: var(--text);
+  }
+  .t-body {
+    max-width: 60ch;
+  }
+  .t-eye {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .t-num {
+    font-family: var(--font-dot);
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--yellow);
+  }
+
+  .shape {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 22px;
+    margin-top: 22px;
+  }
+  .tok {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.82rem;
+  }
+  .tok-box {
+    display: block;
+    height: 76px;
+    margin-bottom: 10px;
+    background: #222226;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .tok-gap {
+    display: flex;
+    gap: 14px;
+    height: 76px;
+    margin-bottom: 10px;
+  }
+  .tok-gap i {
+    flex: 1;
+    border-radius: 12px;
+    background: #222226;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .ease svg {
+    width: 76px;
+    height: 76px;
+    margin-bottom: 10px;
+    overflow: visible;
+  }
+  .ease path {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  .lin {
+    stroke: rgba(255, 255, 255, 0.15);
+    stroke-dasharray: 3 4;
+  }
+  .crv {
+    stroke: var(--orange);
+  }
+  .play {
+    width: fit-content;
+    margin-top: 10px;
+  }
+  .track {
+    position: relative;
+    height: 14px;
+    margin-top: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .track i {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--orange);
+    transition: left 1s var(--ease);
+  }
+  .track.on i {
+    left: calc(100% - 12px);
+  }
+
+  .comp {
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.1);
+  }
+  .comp-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+    margin-bottom: 16px;
+  }
+  .comp-head h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .states {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--line);
+  }
+  .states figure {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+  }
+  .states figcaption {
+    font-size: 0.75rem;
+  }
+  .states .btn {
+    pointer-events: none;
+  }
+  .a11y {
+    margin-top: 14px;
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+  .a11y b {
+    color: var(--text);
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .spec-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px 40px;
+  }
+  @media (min-width: 900px) {
+    .spec-grid {
+      grid-template-columns: 1.1fr 1fr;
+    }
+  }
+  .anatomy {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .anatomy .seg {
+    width: fit-content;
+    pointer-events: none;
+  }
+  .anatomy ol {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding-left: 20px;
+    font-size: 0.88rem;
+  }
+  .anatomy b,
+  .checks b {
+    color: var(--text);
+  }
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  table {
+    width: 100%;
+    min-width: 460px;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+  th,
+  td {
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  th {
+    font-weight: 600;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .checks {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .checks li {
+    position: relative;
+    padding-left: 22px;
+  }
+  .checks li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.55em;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--teal);
+    rotate: 45deg;
+  }
+  .dd {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .dd div {
+    padding: 12px 14px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    border-radius: 12px;
+    border-top: 3px solid;
+    background: rgba(255, 255, 255, 0.025);
+  }
+  .do {
+    border-color: var(--teal) !important;
+  }
+  .dont {
+    border-color: var(--coral) !important;
+  }
+  .dd b {
+    display: block;
+    color: var(--text);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  }
+</style>
+
+<script>
+  // live demos for the segmented control, switch and ease curve
+  document.querySelectorAll<HTMLElement>('[data-seg]').forEach((group) => {
+    const btns = [...group.querySelectorAll('button')];
+    btns.forEach((b) =>
+      b.addEventListener('click', () => btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)))),
+    );
+  });
+  document.querySelectorAll<HTMLElement>('[data-switch]').forEach((sw) =>
+    sw.addEventListener('click', () =>
+      sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')),
+    ),
+  );
+  document.querySelectorAll<HTMLElement>('[data-play]').forEach((btn) => {
+    const track = btn.parentElement?.querySelector('.track');
+    btn.addEventListener('click', () => track?.classList.toggle('on'));
+  });
+</script>

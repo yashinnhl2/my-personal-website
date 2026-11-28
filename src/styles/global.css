@@ -1,6 +1,7 @@
 @import '@fontsource-variable/bricolage-grotesque/wght.css';
 @import '@fontsource-variable/figtree';
 @import '@fontsource-variable/doto';
+@import './ui.css';
 
 :root {
   --bg: #161b1c;
