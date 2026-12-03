@@ -16,7 +16,7 @@ export const profile = {
 
 export const roles = [
   { title: 'Sr. software engineer' },
-  { title: 'Frontend developer' },
+  { title: 'Fullstack developer' },
   { title: 'HCI researcher' },
   { title: 'Curious builder' },
 ];
@@ -109,7 +109,7 @@ export const skillGroups = [
     title: 'Backend & APIs',
     note: 'What powers it',
     color: 'var(--orange)',
-    items: ['Node.js', 'Python', 'GraphQL', 'REST APIs'],
+    items: ['Java', 'Spring Boot', 'Node.js', 'Python', 'GraphQL', 'REST APIs'],
   },
   {
     title: 'Cloud & DevOps',
