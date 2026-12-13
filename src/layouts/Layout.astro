@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { profile } from '../data/profile';
 import ContactModal from '../components/ContactModal.astro';
+import Analytics from '@vercel/analytics/astro';
 
 interface Props {
   title?: string;
@@ -32,6 +33,7 @@ const {
   <body>
     <slot />
     <ContactModal />
+    <Analytics />
 
     <script>
       // reveal on scroll
